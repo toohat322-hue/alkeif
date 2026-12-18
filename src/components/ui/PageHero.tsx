@@ -3,11 +3,10 @@ import { Container } from "@/components/ui/Container";
 import { Eyebrow } from "@/components/ui/Eyebrow";
 import { Media } from "@/components/ui/Media";
 import { Reveal } from "@/components/ui/Reveal";
-import { RevealText } from "@/components/ui/RevealText";
 
 /**
  * The opening of every interior page: an eyebrow, one large headline that
- * resolves word by word on first paint, and an optional supporting line and
+ * renders on first paint, and an optional supporting line and
  * actions. `tone="night"` swaps to the night-navy treatment (optionally over
  * a photograph) for the more cinematic pages.
  */
@@ -62,12 +61,10 @@ export function PageHero({
           <Eyebrow>{eyebrow}</Eyebrow>
         </Reveal>
         <h1 className="max-w-[20ch] text-statement font-display text-text-primary md:max-w-[24ch]">
-          <RevealText text={title} trigger="load" delay={100} />
+          {title}
         </h1>
         {description && (
-          <Reveal variant="blur" delay={250}>
-            <div className="mt-7 max-w-xl text-base leading-[1.8] text-text-secondary md:text-lg">{description}</div>
-          </Reveal>
+          <div className="mt-7 max-w-xl text-base leading-[1.8] text-text-secondary md:text-lg">{description}</div>
         )}
         {children && (
           <Reveal variant="fade-up" delay={350} className="mt-9">

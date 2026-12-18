@@ -276,21 +276,21 @@ p {
   opacity: 0;
 }
 [data-reveal="fade-up"] {
-  transform: translateY(28px);
-  transition: opacity 0.9s var(--ease-out-expo), transform 0.9s var(--ease-out-expo);
+  transform: translateY(14px);
+  transition: opacity 0.5s var(--ease-out-expo), transform 0.5s var(--ease-out-expo);
 }
 [data-reveal="fade"] {
-  transition: opacity 1s ease-out;
+  transition: opacity 0.55s ease-out;
 }
 [data-reveal="scale"] {
   transform: scale(1.06);
-  transition: opacity 1.2s ease-out, transform 1.2s var(--ease-out-expo);
+  transition: opacity 0.65s ease-out, transform 0.65s var(--ease-out-expo);
 }
 [data-reveal="blur"] {
-  transform: translateY(18px);
-  filter: blur(14px);
-  transition: opacity 1.1s var(--ease-out-expo), transform 1.1s var(--ease-out-expo),
-    filter 1.1s var(--ease-out-expo);
+  transform: translateY(10px);
+  filter: blur(4px);
+  transition: opacity 0.6s var(--ease-out-expo), transform 0.6s var(--ease-out-expo),
+    filter 0.6s var(--ease-out-expo);
 }
 [data-reveal-in="true"] {
   opacity: 1;
@@ -305,7 +305,7 @@ p {
    right. */
 [data-mask-inner] {
   clip-path: inset(0 100% 0 0);
-  transition: clip-path 1s cubic-bezier(0.65, 0, 0.35, 1);
+  transition: clip-path 0.55s cubic-bezier(0.65, 0, 0.35, 1);
 }
 [data-reveal-in="true"] > [data-mask-inner] {
   clip-path: inset(0 0 0 0);
@@ -315,11 +315,11 @@ p {
    from a slight over-scale — same inner-child rule as "mask". */
 [data-image-inner] {
   clip-path: inset(0 0 100% 0);
-  transition: clip-path 1.3s var(--ease-in-out-quart);
+  transition: clip-path 0.7s var(--ease-in-out-quart);
 }
 [data-image-inner] > * {
-  transform: scale(1.16);
-  transition: transform 1.8s var(--ease-out-expo);
+  transform: scale(1.06);
+  transition: transform 0.9s var(--ease-out-expo);
 }
 [data-reveal-in="true"] > [data-image-inner] {
   clip-path: inset(0 0 0 0);
@@ -337,10 +337,10 @@ p {
 }
 [data-words="view"] [data-word] {
   opacity: 0;
-  transform: translateY(0.45em);
-  filter: blur(8px);
-  transition: opacity 0.9s var(--ease-out-expo), transform 0.9s var(--ease-out-expo),
-    filter 0.9s var(--ease-out-expo);
+  transform: translateY(0.25em);
+  filter: blur(3px);
+  transition: opacity 0.5s var(--ease-out-expo), transform 0.5s var(--ease-out-expo),
+    filter 0.5s var(--ease-out-expo);
   transition-delay: calc(var(--i, 0) * var(--step, 60ms) + var(--d, 0ms));
 }
 [data-words="view"][data-in="true"] [data-word] {
@@ -350,7 +350,7 @@ p {
 }
 [data-words="load"] [data-word] {
   opacity: 0;
-  animation: word-in 1.1s var(--ease-out-expo) forwards;
+  animation: word-in 0.6s var(--ease-out-expo) forwards;
   animation-delay: calc(var(--i, 0) * var(--step, 75ms) + var(--d, 250ms));
 }
 @keyframes word-in {
@@ -508,8 +508,8 @@ body:has(#mobile-nav[data-open="true"]) .sticky-reserve-bar {
   }
 }
 @media (max-width: 1023.98px) {
-  body:has(.sticky-reserve-bar[data-hidden="false"]) .whatsapp-fab {
-    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  .whatsapp-fab {
+    display: none;
   }
 }
 body:has(#mobile-nav[data-open="true"]) .whatsapp-fab {
@@ -545,3 +545,7 @@ body:has(#mobile-nav[data-open="true"]) .whatsapp-fab {
 }
 .pattern-star{background-image:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%2788%27 height=%2788%27 viewBox=%270 0 88 88%27 fill=%27none%27 stroke=%27%23ffffff%27 stroke-width=%271%27 stroke-linejoin=%27round%27><path d=%27M44.0 6.0L50.5 28.3L70.9 17.1L59.7 37.5L82.0 44.0L59.7 50.5L70.9 70.9L50.5 59.7L44.0 82.0L37.5 59.7L17.1 70.9L28.3 50.5L6.0 44.0L28.3 37.5L17.1 17.1L37.5 28.3Z%27/><path d=%27M44 37.5L50.5 44L44 50.5L37.5 44Z%27/><path d=%27M0 -7L7 0L0 7L-7 0ZM88 -7L95 0L88 7L81 0ZM0 81L7 88L0 95L-7 88ZM88 81L95 88L88 95L81 88Z%27/></svg>");}
 .pattern-star-navy{background-image:url("data:image/svg+xml;utf8,<svg xmlns=%27http://www.w3.org/2000/svg%27 width=%2788%27 height=%2788%27 viewBox=%270 0 88 88%27 fill=%27none%27 stroke=%27%231b2a5e%27 stroke-width=%271%27 stroke-linejoin=%27round%27><path d=%27M44.0 6.0L50.5 28.3L70.9 17.1L59.7 37.5L82.0 44.0L59.7 50.5L70.9 70.9L50.5 59.7L44.0 82.0L37.5 59.7L17.1 70.9L28.3 50.5L6.0 44.0L28.3 37.5L17.1 17.1L37.5 28.3Z%27/><path d=%27M44 37.5L50.5 44L44 50.5L37.5 44Z%27/><path d=%27M0 -7L7 0L0 7L-7 0ZM88 -7L95 0L88 7L81 0ZM0 81L7 88L0 95L-7 88ZM88 81L95 88L88 95L81 88Z%27/></svg>");}
+
+a[href^="mailto:"] {
+  overflow-wrap: anywhere;
+}

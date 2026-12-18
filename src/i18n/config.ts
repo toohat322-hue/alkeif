@@ -1,6 +1,6 @@
 /**
  * The site is English-only. Pages live under the internal `[locale]` route
- * segment (locale "en"), but public URLs carry no prefix: src/proxy.ts
+ * segment (locale "en"), but public URLs carry no prefix: next.config.ts
  * rewrites `/menu` to `/en/menu`, permanently redirects old `/en/…` and
  * `/ar/…` URLs to the clean path.
  */

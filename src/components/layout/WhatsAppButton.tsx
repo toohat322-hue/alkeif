@@ -6,10 +6,8 @@ import { useDictionary } from "@/i18n/DictionaryProvider";
 import { BrandIcon } from "@/components/shared/SocialLinks";
 
 /**
- * Floating WhatsApp chat button, bottom-right on every page. On small
- * screens it automatically lifts above the mobile Reserve/Call bar while
- * that bar is showing, and hides while the mobile menu is open — both
- * handled in CSS (`.whatsapp-fab` in globals.css), no scroll listeners.
+ * Floating WhatsApp chat button on desktop. On small
+ * screens the mobile action bar and reservation page provide inline links.
  */
 export function WhatsAppButton() {
   const dict = useDictionary();

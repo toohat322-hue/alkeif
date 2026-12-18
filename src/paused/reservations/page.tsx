@@ -53,6 +53,9 @@ export default async function ReservationsPage({ params }: { params: Promise<{ l
 
         <p className="mx-auto mt-8 flex max-w-xl flex-wrap items-center justify-center gap-x-3 gap-y-2 text-center text-sm text-text-secondary">
           <OpenStatus showHours={false} />
+          {site.social.whatsapp && (
+            <a href={site.social.whatsapp} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 lg:hidden">Chat on WhatsApp</a>
+          )}
           <span aria-hidden="true" className="opacity-50">
             ·
           </span>

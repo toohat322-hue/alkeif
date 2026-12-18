@@ -82,7 +82,7 @@ export function GalleryStrip() {
   };
 
   return (
-    <section id="gallery" className="relative scroll-mt-16 overflow-hidden bg-surface py-16 md:py-28">
+    <section id="gallery" className="relative scroll-mt-16 overflow-hidden bg-surface py-11 md:py-16">
       <Container>
         <div className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between">
           <div>

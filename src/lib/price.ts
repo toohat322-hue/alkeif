@@ -1,7 +1,5 @@
-const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+import type { MenuPrices } from "@/content/types";
 
-/** 11.95 -> "$11.95". Always en-US: like the phone number and street address,
- *  prices keep the "$" and Western numerals in every locale (see site.ts). */
-export function formatPrice(amount: number): string {
-  return usd.format(amount);
+export function priceLabels({ cash, nonCash }: MenuPrices) {
+  return [`Cash $${cash}`, `Non-Cash $${nonCash}`];
 }

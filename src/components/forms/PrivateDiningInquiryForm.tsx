@@ -1,5 +1,7 @@
 "use client";
 
+import { recordLead } from "@/lib/conversions";
+
 import { Honeypot } from "@/components/forms/Honeypot";
 import { HONEYPOT_FIELD } from "@/lib/antiSpam";
 import { GUEST_COUNT_MAX, LIMITS } from "@/lib/validation";
@@ -16,6 +18,7 @@ export function PrivateDiningInquiryForm() {
   const locale = useLocale();
   const t = dict.forms.privateDining;
   const formId = useId();
+  const [limited, setLimited] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [reference, setReference] = useState("");
@@ -24,6 +27,8 @@ export function PrivateDiningInquiryForm() {
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (status === "submitting") return;
+    setLimited(false);
     setStatus("submitting");
     setFieldErrors({});
     const fd = new FormData(e.currentTarget);
@@ -56,10 +61,12 @@ export function PrivateDiningInquiryForm() {
         return;
       }
       if (!res.ok) {
+        setLimited(res.status === 429);
         setStatus("error");
         return;
       }
       setReference(data.referenceNumber);
+      recordLead("private_event_inquiry");
       setStatus("success");
     } catch {
       setStatus("error");
@@ -68,7 +75,7 @@ export function PrivateDiningInquiryForm() {
 
   if (status === "success") {
     return (
-      <div role="status" className="rounded-lg border border-accent bg-surface p-8 text-center md:p-12">
+      <div tabIndex={-1} ref={(node) => { node?.focus(); }} role="status" className="rounded-lg border border-accent bg-surface p-8 text-center md:p-12">
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">{t.successTitle}</p>
         <h2 className="mt-3 text-2xl md:text-3xl">{t.successHeading}</h2>
         <p className="mt-4 text-sm text-text-secondary">
@@ -82,8 +89,8 @@ export function PrivateDiningInquiryForm() {
     <form noValidate onSubmit={onSubmit} className="space-y-5">
       <Honeypot />
       {status === "error" && (
-        <div role="alert" className="rounded-md border border-error bg-error/10 p-4 text-sm text-text-primary">
-          {t.genericError(site.contact.phoneDisplay, site.contact.privateDiningEmail)}
+        <div tabIndex={-1} ref={(node) => { node?.focus(); }} role="alert" className="rounded-md border border-error bg-error/10 p-4 text-sm text-text-primary">
+          {limited ? "Too many attempts. Please wait a minute before trying again." : t.genericError(site.contact.phoneDisplay, site.contact.privateDiningEmail)}
         </div>
       )}
       {Object.keys(fieldErrors).length > 0 && (

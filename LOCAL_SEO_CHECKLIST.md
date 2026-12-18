@@ -26,10 +26,10 @@
 1. https://business.google.com → ابحث عن المطعم واطالب فيه (أو أنشئه).
 2. الاسم: **Alkeif Restaurant & Lounge** بالضبط (بدون كلمات زيادة مثل "Best Hookah").
 3. العنوان والهاتف والساعات من الجدول فوق.
-4. **التصنيف الأساسي:** Middle Eastern restaurant. تصنيفات إضافية: Mediterranean restaurant، Lounge، Restaurant. ضيف **Hookah bar** فقط إذا الترخيص صادر.
-5. الموقع: `https://alkeiflv.com` — رابط المنيو: `https://alkeiflv.com/menu` — رابط الحجز: `https://alkeiflv.com/reservations`.
+4. راجع تصنيفات Restaurant وLounge وHookah bar حسب الخيارات المتاحة وبيانات النشاط الفعلية.
+5. الموقع: `https://alkeiflv.com` — رابط المنيو: `https://alkeiflv.com/menu` — رابط التواصل للحجز بالهاتف: `https://alkeiflv.com/location-contact`.
 6. ارفع 10+ صور حقيقية (الواجهة من برّا، الداخل، الأطباق، البار). صوّر المدخل من برّا بالنهار — جوجل بيحبها.
-7. خاصية الشيشة (Hookah) بس إذا الترخيص صادر.
+7. أكدت الإدارة صدور ترخيص الشيشة وموافقتها على عرضها على الموقع.
 8. بعد ما يكتمل: من **Ask for reviews** انسخ رابط التقييم وابعتلي ياه لحطّه على الموقع.
 
 ## 3. Yelp

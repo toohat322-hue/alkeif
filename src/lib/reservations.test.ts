@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   addDaysISO,
+  resolveReservationInstant,
   dayNameForDateString,
   getAvailableSlotsForDate,
   getBookableSlotsForDate,
@@ -113,5 +114,15 @@ describe("lead time and booking window", () => {
     expect(maxBookableDateISO()).toBe(addDaysISO("2026-12-07", site.reservations.maxAdvanceDays));
     expect(isWithinBookingWindow(maxBookableDateISO())).toBe(true);
     expect(isWithinBookingWindow(addDaysISO(maxBookableDateISO(), 1))).toBe(false);
+  });
+});
+
+describe("Las Vegas calendar exports", () => {
+  it("preserves Pacific winter and summer offsets for traveling guests", () => {
+    expect(resolveReservationInstant("2026-12-07", "19:00").toISOString()).toBe("2026-12-08T03:00:00.000Z");
+    expect(resolveReservationInstant("2026-07-07", "19:00").toISOString()).toBe("2026-07-08T02:00:00.000Z");
+  });
+  it("rolls service dates across midnight and the year boundary", () => {
+    expect(resolveReservationInstant("2026-12-31", "00:30").toISOString()).toBe("2027-01-01T08:30:00.000Z");
   });
 });

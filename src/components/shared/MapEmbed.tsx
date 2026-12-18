@@ -23,7 +23,7 @@ export function MapEmbed({ locale, title, className = "" }: { locale: Locale; ti
         width="100%"
         loading="lazy"
         allowFullScreen
-        referrerPolicy="no-referrer-when-downgrade"
+        referrerPolicy="strict-origin-when-cross-origin"
         className="block h-[300px] w-full border-0 md:h-[400px]"
       />
     </div>

@@ -1,5 +1,5 @@
 import { site } from "@/content/site";
-import { closeMinutesExtended, minutesOfTime, nowInVegas, type DayHours } from "@/lib/hours";
+import { closeMinutesExtended, minutesOfTime, nowInVegas, TIMEZONE, type DayHours } from "@/lib/hours";
 import type { Locale } from "@/i18n/config";
 
 /**
@@ -26,13 +26,13 @@ export interface TimeSlot {
 }
 
 const MINUTES_PER_DAY = 24 * 60;
-const SLOT_INTERVAL_MINUTES = 30;
+const SLOT_INTERVAL_MINUTES = site.reservations.slotMinutes;
 // The last bookable slot must start early enough to be worth seating before
 // close. 30 minutes reproduces the site's original Tue–Thu/Sun cutoffs
 // exactly (e.g. a 22:00 close still offers a 21:30 slot, unchanged), while
 // correctly *extending* Friday/Saturday's slots later than before, since
 // those two nights close later than the rest of the week.
-const LAST_SEATING_BUFFER_MINUTES = 30;
+const LAST_SEATING_BUFFER_MINUTES = site.reservations.lastSeatingBufferMinutes;
 
 function valueOf(extendedMinutes: number): string {
   const wrapped = extendedMinutes % MINUTES_PER_DAY;
@@ -152,36 +152,35 @@ function resolvePeriodMinutes(dateStr: string, time: string): number | null {
   return null;
 }
 
-/**
- * The actual calendar instant a (date, time) reservation refers to — a
- * guest books "Monday" for "00:30" meaning the tail end of Monday night's
- * service, which is really Tuesday morning. Used for lead-time enforcement
- * and the .ics calendar event, so both agree with the wall clock instead of
- * treating every slot as if it happened on `dateStr` itself.
- */
-export function resolveReservationInstant(dateStr: string, time: string): Date {
-  const match = DATE_RE.exec(dateStr);
-  if (!match) return new Date(NaN);
-  const extended = resolvePeriodMinutes(dateStr, time);
-  const dayOffset = extended !== null && extended >= MINUTES_PER_DAY ? 1 : 0;
-  const [, y, mo, d] = match;
-  const shifted = new Date(Date.UTC(Number(y), Number(mo) - 1, Number(d) + dayOffset));
-  const shiftedDateStr = shifted.toISOString().slice(0, 10);
-  return new Date(`${shiftedDateStr}T${time}:00`);
+export function reservationDate(dateStr: string, time: string): string {
+  const minutes = resolvePeriodMinutes(dateStr, time);
+  return minutes !== null && minutes >= MINUTES_PER_DAY ? addDaysISO(dateStr, 1) : dateStr;
 }
 
-/**
- * Minutes from "now" (Vegas wall-clock) until the given date+time. Negative
- * means it's already in the past. Resolved via resolveReservationInstant so
- * a post-midnight slot is measured against its real instant, then parsed
- * the same no-timezone-suffix way `nowInVegas()` builds its own reference
- * Date, so the difference between the two is correct Vegas wall-clock
- * minutes regardless of what timezone the server/browser actually runs in.
- */
+const vegasOffset = new Intl.DateTimeFormat("en-US", {
+  timeZone: TIMEZONE,
+  timeZoneName: "longOffset",
+});
+
+// Use the venue's offset at the requested time, regardless of the guest's zone.
+// During the autumn overlap the first occurrence is used.
+export function resolveReservationInstant(dateStr: string, time: string): Date {
+  if (!isValidDateString(dateStr) || resolvePeriodMinutes(dateStr, time) === null) return new Date(NaN);
+  const wall = reservationDate(dateStr, time) + "T" + time + ":00";
+  let instant = new Date(wall + "Z");
+  for (let pass = 0; pass < 2; pass++) {
+    const zone = vegasOffset.formatToParts(instant).find(part => part.type === "timeZoneName");
+    const offset = zone?.value.replace("GMT", "");
+    if (!offset) return new Date(NaN);
+    instant = new Date(wall + offset);
+  }
+  return instant;
+}
+
 export function minutesUntil(dateStr: string, time: string): number {
   const target = resolveReservationInstant(dateStr, time);
   if (Number.isNaN(target.getTime())) return Number.NEGATIVE_INFINITY;
-  return Math.round((target.getTime() - nowInVegas().getTime()) / 60_000);
+  return Math.floor((target.getTime() - Date.now()) / 60_000);
 }
 
 /** Today's calendar date in Las Vegas, "YYYY-MM-DD". Not `new Date().toISOString()`

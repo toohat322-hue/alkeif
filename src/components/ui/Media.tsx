@@ -64,16 +64,16 @@ export function Media({
 
   return (
     <div
-      {...(src && alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true })}
+      aria-hidden={src && alt ? undefined : true}
       className={`${frame} group isolate overflow-hidden bg-[#0a0f1e] ${className}`}
     >
       {src ? (
         <Image
           src={src}
-          alt=""
+          alt={alt}
           fill
           sizes={sizes}
-          priority={priority}
+          preload={priority}
           className="object-cover"
           style={objectPosition ? { objectPosition } : undefined}
         />

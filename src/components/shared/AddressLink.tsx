@@ -25,7 +25,6 @@ export function AddressLink({
         href={a.mapsUrl}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={`${ariaLabel}: ${a.line1}, ${a.line2}, ${a.city}, ${a.state} ${a.zip}, ${a.countryName}`}
         className="group inline-flex items-start gap-2 transition-colors hover:text-accent"
       >
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" className={`shrink-0 text-accent ${pinClassName}`}>
@@ -41,6 +40,7 @@ export function AddressLink({
           </bdi>
           <bdi className="block">{a.countryName}</bdi>
         </span>
+        <span className="sr-only">{ariaLabel}</span>
       </a>
     </address>
   );

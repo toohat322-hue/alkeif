@@ -1,215 +1,125 @@
-import type { MenuCategory } from "./types";
+import type { MenuCategory, MenuItem } from "./types";
 
-// The ALKEIF two-month soft-opening menu (food and drinks), as
-// supplied by the client. Single source of truth: the /menu page, the homepage
-// preview, the sticky category tabs and the schema.org Menu markup all read
-// from here — edit dishes and prices in this file only.
-//
-// Wording and prices are exactly as supplied. Prices are US dollars, excluding tax; formatting lives in src/lib/price.ts.
+// Exact USD strings from management. Never derive one payment price from another.
+function item(slug: string, name: string, cash: string, nonCash: string, featured = false): MenuItem {
+  return { slug, name: { en: name }, prices: { cash, nonCash }, featured };
+}
+
+const mazaya = item("mazaya-hookah", "Mazaya Hookah", "24.99", "25.99");
+
+export const happyHour = {
+  item: mazaya,
+  schedule: "Daily 6–8 PM",
+  prices: { cash: "14.99", nonCash: "15.59" },
+};
+
 export const menuCategories: MenuCategory[] = [
-  // ── Food ──────────────────────────────────────────────────────────────
+  {
+    slug: "burgers",
+    name: { en: "Sandwiches & Burgers" },
+    items: [
+      item("classic-beef-burger", "Classic Beef Burger", "25.25", "26.26", true),
+      item("crispy-chicken-burger", "Crispy Chicken Burger", "24.15", "25.12"),
+    ],
+  },
   {
     slug: "small-bites",
     name: { en: "Small Bites" },
     items: [
-      {
-        slug: "house-fries",
-        name: { en: "House Fries" },
-        description: { en: "Crispy fries, sea salt, garlic aioli" },
-        price: 12.05,
-      },
-      {
-        slug: "loaded-fries",
-        name: { en: "Loaded Fries" },
-        description: { en: "Cheese sauce, scallions, house sauce" },
-        price: 19.75,
-      },
-      {
-        slug: "mozzarella-sticks",
-        name: { en: "Mozzarella Sticks" },
-        description: { en: "Served with marinara sauce" },
-        price: 18.65,
-      },
-      {
-        slug: "chicken-wings",
-        name: { en: "Chicken Wings (8)" },
-        description: { en: "Choice of Buffalo or BBQ sauce" },
-        price: 21.95,
-        featured: true,
-      },
-    ],
-  },
-  {
-    slug: "burgers",
-    name: { en: "Burgers" },
-    items: [
-      {
-        slug: "classic-beef-burger",
-        name: { en: "Classic Beef Burger" },
-        description: {
-          en: "Cheddar, lettuce, tomato, pickles, house sauce; served with fries",
-        },
-        price: 25.25,
-        featured: true,
-      },
-      {
-        slug: "crispy-chicken-burger",
-        name: { en: "Crispy Chicken Burger" },
-        description: {
-          en: "Lettuce, pickles, spicy mayo; served with fries",
-        },
-        price: 24.15,
-      },
+      item("fries", "Fries", "5.00", "5.20"),
+      item("house-fries", "House Fries", "11.99", "12.47"),
+      item("loaded-fries", "Loaded Fries", "16.99", "17.67"),
+      item("mozzarella-sticks", "Mozzarella Sticks (4 pieces with marinara)", "15.99", "16.63"),
     ],
   },
   {
     slug: "italian",
     name: { en: "Italian" },
     items: [
-      {
-        slug: "chicken-alfredo",
-        name: { en: "Chicken Alfredo" },
-        description: {
-          en: "Fettuccine, parmesan cream sauce, grilled chicken",
-        },
-        price: 28.55,
-        featured: true,
-      },
-      {
-        slug: "penne-arrabbiata",
-        name: { en: "Penne Arrabbiata" },
-        description: { en: "Tomato, garlic, chili, basil" },
-        price: 21.95,
-      },
+      item("chicken-alfredo", "Chicken Alfredo", "28.55", "29.69", true),
+      item("penne-arrabbiata", "Penne Arrabbiata", "23.99", "24.95"),
     ],
   },
   {
     slug: "salads",
     name: { en: "Salads" },
     items: [
-      {
-        slug: "caesar-salad",
-        name: { en: "Caesar Salad" },
-        description: {
-          en: "Romaine, parmesan, croutons, Caesar dressing",
-        },
-        price: 19.75,
-      },
-      {
-        slug: "greek-salad",
-        name: { en: "Greek Salad" },
-        description: {
-          en: "Cucumber, tomato, feta, olives, oregano",
-        },
-        price: 20.85,
-      },
+      item("caesar-salad", "Caesar Salad", "19.75", "20.54"),
+      item("greek-salad", "Greek Salad", "20.85", "21.68"),
     ],
   },
   {
     slug: "sharing-platters",
     name: { en: "Sharing Platters" },
     items: [
-      {
-        slug: "fruit-platter",
-        name: { en: "Fruit Platter" },
-        description: { en: "Seasonal fruit selection to share" },
-        price: 29.65,
-      },
-      {
-        slug: "watermelon-white-cheese",
-        name: { en: "Watermelon & White Cheese" },
-        description: { en: "Chilled watermelon with white cheese" },
-        price: 21.95,
-      },
+      item("watermelon-white-cheese", "Watermelon & White Cheese", "19.95", "20.75"),
     ],
   },
   {
     slug: "desserts",
     name: { en: "Desserts" },
     items: [
-      {
-        slug: "cheesecake",
-        name: { en: "Cheesecake" },
-        description: { en: "Classic creamy cheesecake slice" },
-        price: 14.25,
-      },
-      {
-        slug: "tiramisu",
-        name: { en: "Tiramisu" },
-        description: { en: "Coffee and mascarpone dessert" },
-        price: 15.35,
-      },
-      {
-        slug: "brownie-ice-cream",
-        name: { en: "Brownie & Ice Cream" },
-        description: { en: "Warm brownie with vanilla ice cream" },
-        price: 15.35,
-      },
-      {
-        slug: "chocolate-lava-cake",
-        name: { en: "Chocolate Lava Cake" },
-        description: { en: "Warm cake with a molten center" },
-        price: 16.45,
-        featured: true,
-      },
-    ],
-  },
-
-  // ── Drinks ────────────────────────────────────────────────────────────
-  {
-    slug: "hot-coffee",
-    name: { en: "Hot Coffee & More" },
-    items: [
-      { slug: "espresso", name: { en: "Espresso" }, price: 7.3 },
-      { slug: "double-espresso", name: { en: "Double Espresso" }, price: 9.4 },
-      { slug: "americano", name: { en: "Americano" }, price: 8.35 },
-      { slug: "cappuccino", name: { en: "Cappuccino" }, price: 9.4 },
-      { slug: "cafe-latte", name: { en: "Café Latte" }, price: 9.4 },
-      { slug: "flat-white", name: { en: "Flat White" }, price: 9.4 },
-      { slug: "mocha", name: { en: "Mocha" }, price: 10.45 },
-      { slug: "caramel-macchiato", name: { en: "Caramel Macchiato" }, price: 10.45 },
-      { slug: "spanish-latte", name: { en: "Spanish Latte" }, price: 11.5 },
-      { slug: "cortado", name: { en: "Cortado" }, price: 8.35 },
-      { slug: "hot-chocolate", name: { en: "Hot Chocolate" }, price: 9.4 },
-      { slug: "arabic-coffee", name: { en: "Arabic Coffee" }, price: 10.45 },
-      { slug: "hot-tea", name: { en: "Hot Tea" }, price: 9.4 },
-      { slug: "matcha-latte", name: { en: "Matcha Latte" }, price: 10.45 },
-    ],
-  },
-  {
-    slug: "iced-coffee",
-    name: { en: "Iced Coffee" },
-    items: [
-      { slug: "iced-americano", name: { en: "Iced Americano" }, price: 9.4 },
-      { slug: "iced-latte", name: { en: "Iced Latte" }, price: 10.45 },
-      { slug: "iced-mocha", name: { en: "Iced Mocha" }, price: 11.5 },
-      { slug: "iced-spanish-latte", name: { en: "Iced Spanish Latte" }, price: 12.55 },
-      { slug: "iced-caramel-macchiato", name: { en: "Iced Caramel Macchiato" }, price: 11.5 },
-      { slug: "vanilla-iced-latte", name: { en: "Vanilla Iced Latte" }, price: 11.5 },
-      { slug: "caramel-iced-latte", name: { en: "Caramel Iced Latte" }, price: 11.5 },
-      { slug: "iced-matcha-latte", name: { en: "Iced Matcha Latte" }, price: 11.5 },
-    ],
-  },
-  {
-    slug: "refreshers",
-    name: { en: "Refreshers" },
-    items: [
-      { slug: "fresh-lemon-mint", name: { en: "Fresh Lemon Mint" }, price: 12.55 },
-      { slug: "fresh-lemonade", name: { en: "Fresh Lemonade" }, price: 10.45 },
-      { slug: "soft-drinks", name: { en: "Soft Drinks" }, price: 7.3 },
-      { slug: "water", name: { en: "Still or Sparkling Water" }, price: 7.3 },
+      item("brownie-ice-cream", "Brownie & Ice Cream", "13.95", "14.51"),
+      item("tiramisu", "Tiramisu", "13.95", "14.51"),
+      item("cheesecake", "Cheesecake", "12.95", "13.47"),
+      item("chocolate-lava-cake", "Chocolate Lava Cake", "14.95", "15.55", true),
     ],
   },
   {
     slug: "fruit-blends",
     name: { en: "Fruit Blends" },
     items: [
-      { slug: "strawberry-banana", name: { en: "Strawberry Banana" }, price: 14.65 },
-      { slug: "mango", name: { en: "Mango" }, price: 13.6 },
-      { slug: "mixed-berry", name: { en: "Mixed Berry" }, price: 14.65 },
-      { slug: "pineapple", name: { en: "Pineapple" }, price: 13.6 },
-      { slug: "peach", name: { en: "Peach" }, price: 13.6 },
-      { slug: "strawberry", name: { en: "Strawberry" }, price: 13.6 },
+      item("alkeif-mix-fruit-blend", "Alkeif Mix Fruit Blend", "7.99", "8.31"),
+      item("mango-fruit-blend", "Mango Fruit Blend", "7.99", "8.31", true),
+      item("pineapple-fruit-blend", "Pineapple Fruit Blend", "7.99", "8.31"),
+      item("strawberry-banana-fruit-blend", "Strawberry Banana Fruit Blend", "7.99", "8.31"),
+      item("strawberry-fruit-blend", "Strawberry Fruit Blend", "7.99", "8.31"),
+    ],
+  },
+  {
+    slug: "hot-coffee",
+    name: { en: "Hot Coffee & More" },
+    items: [
+      item("americano", "Americano", "5.99", "6.23"),
+      item("cafe-latte", "Café Latte", "5.99", "6.23"),
+      item("cappuccino", "Cappuccino", "5.99", "6.23"),
+      item("double-espresso", "Double Espresso", "6.99", "7.27"),
+      item("espresso", "Espresso", "5.99", "6.23"),
+      item("hot-tea", "Hot Tea", "5.99", "6.23"),
+      item("mocha", "Mocha", "5.99", "6.23"),
+    ],
+  },
+  {
+    slug: "iced-coffee",
+    name: { en: "Iced Coffee" },
+    items: [
+      item("caramel-iced-latte", "Caramel Iced Latte", "5.99", "6.23"),
+      item("iced-americano", "Iced Americano", "5.99", "6.23"),
+      item("iced-latte", "Iced Latte", "5.99", "6.23"),
+      item("iced-mocha", "Iced Mocha", "5.99", "6.23"),
+      item("vanilla-iced-latte", "Vanilla Iced Latte", "5.99", "6.23"),
+    ],
+  },
+  {
+    slug: "refreshers",
+    name: { en: "Refreshers & Beverages" },
+    items: [
+      item("fresh-lemon-mint", "Fresh Lemon Mint", "6.99", "7.27"),
+      item("fresh-lemonade", "Fresh Lemonade", "6.99", "7.27"),
+      item("fiji-water", "Fiji Water", "3.99", "4.15"),
+      item("red-bull", "Red Bull", "5.99", "6.23"),
+      item("san-pellegrino", "San Pellegrino", "8.99", "9.35"),
+      item("san-pellegrino-small", "San Pellegrino Small", "3.99", "4.15"),
+      item("soft-drink", "Soft Drink", "3.99", "4.15"),
+    ],
+  },
+  {
+    slug: "hookah",
+    name: { en: "Hookah" },
+    items: [
+      item("alkeif-mix-hookah", "Alkeif Mix Hookah", "39.99", "41.59"),
+      mazaya,
+      item("refill-head", "Refill Head", "8.99", "9.35"),
     ],
   },
 ];

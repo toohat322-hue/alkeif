@@ -3,6 +3,25 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   // Don't advertise the framework/version in an `X-Powered-By` header.
   poweredByHeader: false,
+  // Match legacy links once, before rewriting clean URLs into the English route.
+  async redirects() {
+    return [
+      ...["/reservations", "/en/reservations", "/ar/reservations"].map(source => ({
+        source, destination: "/location-contact", permanent: false,
+      })),
+      { source: "/en/:path((?!opengraph-image|twitter-image).*)", destination: "/:path", permanent: true },
+      { source: "/en", destination: "/", permanent: true },
+      { source: "/ar/:path*", destination: "/:path*", statusCode: 301 },
+    ];
+  },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        { source: "/", destination: "/en" },
+        { source: "/:path((?!(?:en|api|_next|brand|media|videos|icon|apple-icon)(?:/|$))[^.]+)", destination: "/en/:path" },
+      ],
+    };
+  },
   images: {
     // AVIF first, WebP fallback — the cinematic stills are large, full-bleed
     // photographs where AVIF's savings are substantial.
@@ -11,7 +30,24 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30,
   },
   async headers() {
+    // Preview builds default to noindex. Keep hosted previews protected even
+    // when a production artifact is reused for a branch deployment.
+    const indexable = process.env.SITE_INDEXABLE === "true" && process.env.NODE_ENV === "production";
     return [
+      {
+        source: "/:path*",
+        ...(indexable ? {
+          missing: [{ type: "host" as const, value: "(?:alkeiflv\\.com|localhost|127\\.0\\.0\\.1)" }],
+        } : {}),
+        headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+      },
+      {
+        source: "/api/:path*",
+        headers: [
+          { key: "Cache-Control", value: "no-store" },
+          { key: "X-Robots-Tag", value: "noindex" },
+        ],
+      },
       {
         // Baseline hardening headers on every response. Deliberately no
         // Content-Security-Policy here: the site relies on inline

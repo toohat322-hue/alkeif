@@ -1,5 +1,7 @@
 "use client";
 
+import { recordLead } from "@/lib/conversions";
+
 import { Honeypot } from "@/components/forms/Honeypot";
 import { HONEYPOT_FIELD } from "@/lib/antiSpam";
 import { LIMITS } from "@/lib/validation";
@@ -13,6 +15,7 @@ import {
   getAvailableSlotsForDate,
   maxBookableDateISO,
   meetsLeadTime,
+  reservationDate,
   resolveReservationInstant,
   vegasTodayISO,
   type TimeSlot,
@@ -26,7 +29,7 @@ import { useDictionary, useLocale } from "@/i18n/DictionaryProvider";
 // max — this is guidance, not a hard block, so it never contradicts the
 // reservations page copy by silently letting guests do the opposite of what
 // it says).
-const LARGE_PARTY_THRESHOLD = 8;
+const LARGE_PARTY_THRESHOLD = site.reservations.privateDiningSuggestion;
 
 const subscribeNever = () => () => {};
 
@@ -66,11 +69,12 @@ function buildIcs(opts: {
   // post-midnight slot (e.g. "00:30" closing out a Monday-night service) is
   // really the next calendar day, and the .ics event must land there too.
   const start = resolveReservationInstant(opts.date, opts.time);
-  const end = new Date(start.getTime() + 90 * 60 * 1000);
+  const end = new Date(start.getTime() + site.reservations.calendarDurationMinutes * 60 * 1000);
   const fmt = (d: Date) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
+    "PRODID:-//Alkeif//Table Request//EN",
     "BEGIN:VEVENT",
     // A web request is only a request until staff confirm it.
     "STATUS:TENTATIVE",
@@ -82,7 +86,7 @@ function buildIcs(opts: {
     `DESCRIPTION:${opts.description}`,
     `LOCATION:${[site.address.line1, site.address.line2, `${site.address.city}, ${site.address.state} ${site.address.zip}`]
       .filter(Boolean)
-      .join(", ")}`,
+      .join(", ").replaceAll(",", "\\,")}`,
     "END:VEVENT",
     "END:VCALENDAR",
   ].join("\r\n");
@@ -113,6 +117,7 @@ export function ReservationForm() {
   const locale = useLocale();
   const t = dict.forms.reservation;
   const formId = useId();
+  const [limited, setLimited] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
@@ -172,6 +177,7 @@ export function ReservationForm() {
   }
 
   async function submit(formData: FormData) {
+    setLimited(false);
     setStatus("submitting");
     setFieldErrors({});
 
@@ -205,6 +211,7 @@ export function ReservationForm() {
       // Any other non-2xx (400 malformed, 429 rate-limited, 5xx) is an error —
       // never fall through to the success screen with an empty payload.
       if (!res.ok) {
+        setLimited(res.status === 429);
         setStatus("error");
         requestAnimationFrame(() => errorSummaryRef.current?.focus());
         return;
@@ -216,6 +223,7 @@ export function ReservationForm() {
         time: data.time,
         partySize: data.partySize,
       });
+      recordLead("reservation_request");
       setStatus("success");
     } catch {
       setStatus("error");
@@ -253,7 +261,7 @@ export function ReservationForm() {
         <dl className="mx-auto mt-5 max-w-xs space-y-2 text-start text-sm">
           <div className="flex justify-between border-b border-border py-2">
             <dt className="text-text-secondary">{t.dateLabel}</dt>
-            <dd className="text-detail">{formatDateLong(confirmation.date, locale)}</dd>
+            <dd className="text-detail">{formatDateLong(reservationDate(confirmation.date, confirmation.time), locale)}</dd>
           </div>
           <div className="flex justify-between border-b border-border py-2">
             <dt className="text-text-secondary">{t.timeLabel}</dt>
@@ -285,6 +293,7 @@ export function ReservationForm() {
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
+          if (status === "submitting") return;
           if (closedThatDay) {
             setFieldErrors({ date: t.closedDayError });
             requestAnimationFrame(() => errorSummaryRef.current?.focus());
@@ -307,7 +316,7 @@ export function ReservationForm() {
             role="alert"
             className="rounded-lg border border-error bg-error/10 p-4 text-sm text-text-primary"
           >
-            {t.genericError(site.contact.reservationsPhoneDisplay)}
+            {limited ? "Too many attempts. Please wait a minute before trying again." : t.genericError(site.contact.reservationsPhoneDisplay)}
           </div>
         )}
 
@@ -421,7 +430,7 @@ export function ReservationForm() {
                               onClick={() => selectTime(s.value)}
                               className={chipClass(time === s.value)}
                             >
-                              {s.label}
+                              {s.label}{reservationDate(date, s.value) !== date && " (+1 day)"}
                             </button>
                           ))}
                         </div>

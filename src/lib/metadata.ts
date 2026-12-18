@@ -20,7 +20,7 @@ export function pageMetadata({
   const name = site.name[locale];
   // A page that defines its own `openGraph`/`twitter` replaces the layout's
   // wholesale, which drops the file-based share image — so set it explicitly.
-  // The image route lives at its internal path (src/proxy.ts serves it as-is).
+  // The image route lives at its internal path (next.config.ts serves it as-is).
   const image = { url: `${site.url}/${locale}/opengraph-image`, ...ogImageSize, alt: ogImageAlt };
   const twitterImage = `${site.url}/${locale}/twitter-image`;
   return {

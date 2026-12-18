@@ -1,6 +1,7 @@
+import { Analytics } from "@/components/seo/Analytics";
 import { pageUrl } from "@/lib/url";
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { notFound } from "next/navigation";
 import "../globals.css";
 import { Header } from "@/components/layout/Header";
@@ -13,16 +14,17 @@ import { isLocale, locales, type Locale } from "@/i18n/config";
 import { site } from "@/content/site";
 import { restaurantJsonLd } from "@/lib/schema";
 
-const fraunces = Fraunces({
+const fraunces = localFont({
+  src: "../../fonts/fraunces-latin-full-normal.woff2",
   variable: "--font-fraunces",
-  subsets: ["latin"],
-  axes: ["opsz", "SOFT", "WONK"],
+  weight: "100 900",
   display: "swap",
 });
 
-const inter = Inter({
+const inter = localFont({
+  src: "../../fonts/inter-latin-wght-normal.woff2",
   variable: "--font-inter",
-  subsets: ["latin"],
+  weight: "100 900",
   display: "swap",
 });
 
@@ -37,6 +39,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   const name = site.name[locale];
 
   return {
+    verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
     metadataBase: new URL(site.url),
     title: {
       default: dict.meta.siteTitleDefault(name),
@@ -56,7 +59,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
       card: "summary_large_image",
     },
     robots: {
-      index: true,
+      index: process.env.SITE_INDEXABLE === "true" && process.env.NODE_ENV === "production",
       follow: true,
     },
   };
@@ -91,6 +94,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[lo
           <a href="#main-content" className="skip-link">
             {dict.common.skipToContent}
           </a>
+          <Analytics />
           <Header />
           <main id="main-content" className="flex-1">
             {children}

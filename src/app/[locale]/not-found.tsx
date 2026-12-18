@@ -20,8 +20,8 @@ export default function NotFound() {
         <ButtonLink href="/menu" variant="secondary">
           {t.viewMenu}
         </ButtonLink>
-        <ButtonLink href="/reservations" variant="secondary">
-          {t.reserveATable}
+        <ButtonLink href="/location-contact" variant="secondary">
+          {dict.common.contactUs}
         </ButtonLink>
       </div>
     </Container>

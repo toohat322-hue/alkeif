@@ -27,7 +27,7 @@ export function Contact() {
   const t = dict.home.contact;
 
   return (
-    <section id="contact" className="scroll-mt-16 bg-background py-16 md:py-28">
+    <section id="contact" className="scroll-mt-16 bg-background py-11 md:py-16">
       <Container>
         <div>
           <Reveal variant="fade">
@@ -39,7 +39,7 @@ export function Contact() {
         </div>
 
         {/* Two columns on desktop (details | map), stacked on mobile. */}
-        <div className="mt-12 grid gap-12 border-t border-border pt-10 md:mt-16 md:pt-12 lg:grid-cols-2 lg:gap-16">
+        <div className="mt-8 grid gap-8 border-t border-border pt-6 md:mt-10 md:pt-8 lg:grid-cols-2 lg:gap-16">
           <Reveal variant="fade-up" delay={100} className="grid content-start gap-10 sm:grid-cols-2">
           <div>
             <h3 className={label}>{dict.footer.visit}</h3>
@@ -49,6 +49,7 @@ export function Contact() {
           <div>
             <h3 className={label}>{dict.pages.locationContact.contactTitle}</h3>
             <div className="mt-4 space-y-1 text-base text-text-primary">
+              <p className="text-sm text-text-secondary">Call for table reservations</p>
               <a
                 href={`tel:${site.contact.phoneHref}`}
                 dir="ltr"
@@ -77,7 +78,7 @@ export function Contact() {
           </div>
           </Reveal>
 
-          <Reveal variant="fade-up" delay={200} className="min-w-0">
+          <Reveal variant="fade-up" delay={90} className="min-w-0">
             <MapEmbed locale={locale} title={dict.common.mapTitle} />
             <ButtonLink
               href={site.address.mapsUrl}
@@ -92,7 +93,7 @@ export function Contact() {
           </Reveal>
         </div>
 
-        <Reveal variant="fade" delay={200} className="mt-12">
+        <Reveal variant="fade" delay={90} className="mt-12">
           <TextLink href="/location-contact">{t.more}</TextLink>
         </Reveal>
       </Container>

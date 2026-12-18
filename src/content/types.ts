@@ -7,14 +7,14 @@ export interface LocalizedText {
 
 export type DietaryTag = "V" | "VG" | "GF" | "Nuts" | "Spicy";
 
+export type MenuPrices = { cash: string; nonCash: string };
+
 export interface MenuItem {
   slug: string;
   name: LocalizedText;
   /** Many items (salads, drinks…) are listed by name and price alone. */
   description?: LocalizedText;
-  /** US dollars, e.g. 11.95 — locale-agnostic; always displayed through
-   *  `formatPrice` (src/lib/price.ts) so "$" and the decimals never vary. */
-  price: number;
+  prices: MenuPrices;
   dietary?: DietaryTag[];
   /** Shown in the homepage's menu preview (src/components/home/MenuPreview.tsx). */
   featured?: boolean;
@@ -35,7 +35,7 @@ export interface MenuCategory {
 
 export interface GalleryImage {
   id: string;
-  category: "Food" | "Interior" | "Exterior" | "Bar" | "Events";
+  category: "Food" | "Interior" | "Exterior" | "Lounge" | "Events";
   caption: LocalizedText;
   alt: LocalizedText;
   tone: "warm" | "cool" | "deep";

@@ -1,6 +1,6 @@
 import { pageUrl } from "@/lib/url";
 import { site } from "@/content/site";
-import { menuCategories } from "@/content/menu";
+import { happyHour, menuCategories } from "@/content/menu";
 import type { FaqItem } from "@/content/types";
 import type { Locale } from "@/i18n/config";
 
@@ -17,24 +17,20 @@ export function restaurantJsonLd(locale: Locale) {
     site.social.instagram,
     site.social.facebook,
     site.social.tiktok,
-    site.social.whatsapp,
     site.social.googleMaps,
   ].filter((url): url is string => Boolean(url));
   return {
     "@context": "https://schema.org",
     "@type": "Restaurant",
     name: site.name[locale],
-    // Served by src/app/[locale]/opengraph-image.tsx (see src/lib/ogImage.tsx)
-    // — a real, always-present branded asset. Metadata image routes keep
-    // their internal /en/ path (src/proxy.ts serves it as-is).
-    image: `${site.url}/${locale}/opengraph-image`,
+    image: [pageUrl("/media/alkeif-dining-room.jpg"), pageUrl("/media/alkeif-lounge.jpg")],
+    description: site.shortDescription[locale],
     logo: `${site.url}/brand/logo.png`,
     "@id": site.url,
     url: pageUrl("/"),
     telephone: site.contact.phoneHref,
     priceRange: site.priceRange,
     servesCuisine: [...site.cuisines],
-    acceptsReservations: true,
     address: {
       "@type": "PostalAddress",
       // schema.org's PostalAddress has no dedicated suite/unit field — the
@@ -52,7 +48,7 @@ export function restaurantJsonLd(locale: Locale) {
       longitude: site.address.lng,
     },
     hasMap: site.address.mapsUrl,
-    menu: pageUrl("/menu"),
+    hasMenu: pageUrl("/menu"),
     // One spec entry per service period (a day with two — like Sunday's
     // brunch and dinner — gets two entries). `closes` earlier than `opens`
     // (e.g. 17:00 -> 01:00) is valid schema.org and is understood as
@@ -75,6 +71,7 @@ export function menuJsonLd(locale: Locale) {
     "@context": "https://schema.org",
     "@type": "Menu",
     name: `${site.name[locale]} Menu`,
+    url: pageUrl("/menu"),
     hasMenuSection: menuCategories.map((cat) => ({
       "@type": "MenuSection",
       name: cat.name[locale],
@@ -82,11 +79,20 @@ export function menuJsonLd(locale: Locale) {
         "@type": "MenuItem",
         name: item.name[locale],
         ...(item.description && { description: item.description[locale] }),
-        offers: {
+        offers: [
+          ...Object.entries(item.prices).map(([method, price]) => ({
+            name: method === "cash" ? "Regular · Cash" : "Regular · Non-Cash", price,
+          })),
+          ...(item === happyHour.item ? [
+            { name: `Happy Hour · ${happyHour.schedule} Las Vegas · Cash`, price: happyHour.prices.cash },
+            { name: `Happy Hour · ${happyHour.schedule} Las Vegas · Non-Cash`, price: happyHour.prices.nonCash },
+          ] : []),
+        ].map(offer => ({
           "@type": "Offer",
-          price: item.price.toFixed(2),
+          ...offer,
           priceCurrency: "USD",
-        },
+          availability: item.available === false ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+        })),
       })),
     })),
   };

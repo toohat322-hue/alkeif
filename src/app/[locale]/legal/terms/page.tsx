@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Container } from "@/components/ui/Container";
-import { Eyebrow } from "@/components/ui/Eyebrow";
+import { Email, LegalArticle, Phone } from "../LegalArticle";
 import { Link } from "@/i18n/Link";
 import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/content/site";
@@ -23,30 +22,46 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
   const { locale: rawLocale } = await params;
   const locale: Locale = isLocale(rawLocale) ? rawLocale : "en";
   const dict = getDictionary(locale);
-  const legal = dict.pages.legal;
-  const t = legal.terms;
-
   return (
-    <Container className="max-w-2xl py-16 md:py-24">
-      <Eyebrow>{legal.legal}</Eyebrow>
-      <h1 className="text-3xl md:text-4xl">{t.title}</h1>
-      <p className="mt-2 text-sm text-text-muted">
-        {legal.placeholderNotice}
+    <LegalArticle title={dict.meta.terms.title}>
+      <p>
+        These terms cover your use of the {site.name[locale]} website to browse our menu, plan a
+        visit and contact the restaurant. Please use the site lawfully and avoid interfering with
+        its operation or other visitors’ access.
       </p>
-
-      <div className="mt-8 space-y-6 text-[15px] leading-relaxed text-text-secondary">
-        <p>{t.intro(site.legalName)}</p>
-        <h2 className="text-xl text-text-primary">{t.reservationsTitle}</h2>
-        <p>
-          {t.reservationsBody}{" "}
-          <Link href="/faq" className="text-text-primary underline underline-offset-4 hover:text-accent">
-            {t.reservationsLink}
-          </Link>
-          .
-        </p>
-        <h2 className="text-xl text-text-primary">{t.liabilityTitle}</h2>
-        <p>{t.liabilityBody}</p>
-      </div>
-    </Container>
+      <h2>Table reservations and events</h2>
+      <p>
+        To reserve a table, call <Phone /> and confirm the date, time and party size with our team.
+        Opening a contact link or sending a message does not reserve a table or secure an event date.
+      </p>
+      <p>
+        For private dining, birthdays or venue rentals, call us or email <Email />. Please confirm
+        availability, pricing and arrangements directly with the restaurant before making plans.
+        For questions about changes or cancellations, call us or see our{" "}
+        <Link href="/faq" className="underline underline-offset-4">frequently asked questions</Link>.
+      </p>
+      <h2>Menu, prices and hours</h2>
+      <p>
+        Menu prices are in US dollars. Each item lists separate cash and non-cash prices.
+        Happy Hour pricing applies only to the item and times shown on the menu. Hours and
+        availability can change. Please check with our team if your visit depends on a particular
+        item, promotion or event.
+      </p>
+      <p>
+        Menu descriptions may not list every ingredient. If you have a food allergy or dietary
+        restriction, speak with our team before ordering.
+      </p>
+      <h2>Website content and outside services</h2>
+      <p>
+        Text, images and videos may be protected by copyright. Please check with the relevant rights
+        holder before reusing material where permission is required.
+      </p>
+      <p>
+        External maps, messaging platforms and social media sites have their own terms and
+        privacy practices. Our{" "}
+        <Link href="/legal/privacy-policy" className="underline underline-offset-4">Privacy Policy</Link>{" "}
+        explains what happens when you use this site or contact us.
+      </p>
+    </LegalArticle>
   );
 }

@@ -11,34 +11,13 @@
  * added yet — both need accounts/keys.
  */
 
-/**
- * The caller's IP, as reported by the hosting proxy — never a value the
- * client controls.
- *
- * - `x-real-ip`: set by Vercel (and nginx-style proxies) to the real client
- *   address, overwriting anything the client sent.
- * - `x-forwarded-for`: each proxy *appends* the address it saw, so the
- *   right-most entry is the one added by our own proxy. The left-most entry
- *   is whatever the client typed into the header and must not be trusted.
- *
- * If you deploy behind more than one proxy layer (e.g. Cloudflare in front
- * of Vercel), revisit this: prefer that provider's own header
- * (`cf-connecting-ip`).
- */
+// Only trust a header explicitly overwritten by the deployment proxy.
+// Without one, share a conservative bucket rather than accept arbitrary IPs.
 export function getClientIp(request: Request): string {
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  if (realIp) return realIp;
-
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const hops = forwarded
-      .split(",")
-      .map((h) => h.trim())
-      .filter(Boolean);
-    const last = hops[hops.length - 1];
-    if (last) return last;
-  }
-  return "unknown";
+  const header = process.env.TRUSTED_IP_HEADER;
+  if (header !== "x-real-ip" && header !== "x-forwarded-for" && header !== "cf-connecting-ip") return "unknown";
+  const value = request.headers.get(header)?.split(",").at(-1)?.trim();
+  return value && /^[a-f0-9:.]{3,45}$/i.test(value) ? value : "unknown";
 }
 
 interface Limiter {
@@ -53,6 +32,7 @@ export function createRateLimiter(limit: number, windowMs: number): Limiter {
     hit(key) {
       const now = Date.now();
       const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
+      if (recent.length >= limit) return true;
       recent.push(now);
       // Drop idle keys so a long-lived process doesn't grow one entry per
       // caller forever.
@@ -60,7 +40,7 @@ export function createRateLimiter(limit: number, windowMs: number): Limiter {
         if (k !== key && stamps.every((t) => now - t >= windowMs)) hits.delete(k);
       }
       hits.set(key, recent);
-      return recent.length > limit;
+      return false;
     },
   };
 }

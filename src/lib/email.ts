@@ -45,9 +45,10 @@ function readConfig(): EmailConfig {
   if (missing.length > 0) throw new EmailConfigError(missing);
 
   const port = Number(process.env.SMTP_PORT);
-  if (!Number.isInteger(port) || port <= 0) throw new EmailConfigError(["SMTP_PORT (must be a number)"]);
+  if (!Number.isInteger(port) || port <= 0 || port > 65535) throw new EmailConfigError(["SMTP_PORT (must be a number)"]);
 
   const secureEnv = process.env.SMTP_SECURE?.trim().toLowerCase();
+  if (secureEnv && !["true", "false"].includes(secureEnv)) throw new EmailConfigError(["SMTP_SECURE (true or false)"]);
   const secure = secureEnv === undefined || secureEnv === "" ? port === 465 : secureEnv === "true";
 
   return {
@@ -131,6 +132,10 @@ export async function sendNotification(n: Notification): Promise<void> {
     host: config.host,
     port: config.port,
     secure: config.secure,
+    // Only the isolated loopback SMTP catcher may use plaintext.
+    requireTLS: !config.secure && !["127.0.0.1", "::1"].includes(config.host),
+    disableFileAccess: true,
+    disableUrlAccess: true,
     auth: { user: config.user, pass: config.pass },
     // Fail fast inside a serverless request instead of hanging.
     connectionTimeout: 10_000,
@@ -138,7 +143,7 @@ export async function sendNotification(n: Notification): Promise<void> {
     socketTimeout: 15_000,
   });
 
-  await transporter.sendMail({
+  const result = await transporter.sendMail({
     from: config.from,
     to: config.to,
     replyTo: oneLine(n.replyTo),
@@ -146,12 +151,13 @@ export async function sendNotification(n: Notification): Promise<void> {
     text: renderText(n),
     html: renderHtml(n),
   });
+  if (!result.accepted.length || result.rejected.length) throw new Error("Incomplete recipient acceptance");
 }
 
 /**
  * Logs a send failure for the server logs (Vercel → Logs, or the process
  * output). Configuration problems are called out explicitly so a missing
- * variable is obvious; SMTP errors log their code/response, never the
+ * variable is obvious; SMTP errors log only numeric status and error code, never the
  * password.
  */
 export function logEmailFailure(form: string, error: unknown): void {
@@ -162,6 +168,6 @@ export function logEmailFailure(form: string, error: unknown): void {
   const e = error as { code?: string; responseCode?: number; response?: string; message?: string };
   console.error(
     `[email] ${form}: NOT SENT — SMTP error`,
-    JSON.stringify({ code: e?.code, responseCode: e?.responseCode, response: e?.response, message: e?.message })
+    JSON.stringify({ code: e?.code, responseCode: e?.responseCode })
   );
 }

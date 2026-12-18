@@ -29,7 +29,7 @@ export const apiMessages = {
     partySizeRequired: "Please select a party size.",
     nameRequired: "Name is required.",
     fullNameRequired: "Full name is required.",
-    phoneRequired: "Phone number is required.",
+    phoneRequired: "Enter a phone number with 7 to 15 digits.",
     emailRequired: "A valid email is required.",
     subjectRequired: "Please select a subject.",
     messageRequired: "Message is required.",
@@ -41,7 +41,7 @@ export const apiMessages = {
     leadTime: (minutes: number) =>
       `Reservations need at least ${formatLeadTime(minutes, "en")} notice — please choose a later time.`,
     eventTypeRequired: "Please select an event type.",
-    preferredDateRequired: "Please provide a preferred date, or select flexible.",
+    preferredDateRequired: "Choose today or a future date, or select flexible.",
     guestCountRequired: "Estimated guest count is required.",
   },
 } as const;

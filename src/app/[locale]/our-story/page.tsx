@@ -85,8 +85,8 @@ export default async function OurStoryPage({ params }: { params: Promise<{ local
             <RevealText text={t.closing} />
           </h2>
           <Reveal variant="fade-up" delay={200} className="mt-10">
-            <ButtonLink href="/reservations" arrow ariaLabel={dict.common.reserveATableAria}>
-              {dict.common.reserveATable}
+            <ButtonLink href="/location-contact" arrow>
+              {dict.common.contactUs}
             </ButtonLink>
           </Reveal>
         </Container>

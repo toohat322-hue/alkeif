@@ -3,7 +3,7 @@ import { Container } from "@/components/ui/Container";
 import { PageHero } from "@/components/ui/PageHero";
 import { ButtonLink } from "@/components/ui/Button";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { PrivateDiningInquiryForm } from "@/components/forms/PrivateDiningInquiryForm";
+import { ContactActions } from "@/components/shared/ContactActions";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbJsonLd } from "@/lib/schema";
 import { interior } from "@/content/media";
@@ -44,7 +44,7 @@ export default async function PrivateDiningPage({ params }: { params: Promise<{ 
 
       <PageHero
         tone="night"
-        image={{ src: interior.diningRoom3.src, position: interior.diningRoom3.position, alt: "" }}
+        image={{ src: interior.diningRoom3.src, position: interior.diningRoom3.position, alt: "Seating in the Al Keif dining room in Las Vegas" }}
         eyebrow={t.eyebrow}
         title={home.title}
         description={home.body}
@@ -74,24 +74,26 @@ export default async function PrivateDiningPage({ params }: { params: Promise<{ 
         </div>
       </PageHero>
 
-      {/* TODO(content): the "Spaces" section (named rooms, capacities,
-          features, wine pairing) was removed because it was placeholder
-          content. Rebuild it from the client's real spaces — see
-          CONTENT_TODO.md. */}
+      <Container className="grid gap-10 py-10 md:grid-cols-2 md:gap-14 md:py-16">
+        <section id="birthdays" className="scroll-mt-28">
+          <h2 className="font-display text-3xl">Birthday dinners</h2>
+          <p className="my-5 leading-relaxed text-text-secondary">Call us to reserve a table for a birthday dinner. For a larger celebration, call or email our team with your preferred date and guest count.</p>
+          <ButtonLink href="/location-contact" variant="secondary">{dict.common.contactUs}</ButtonLink>
+        </section>
+        <section id="venue" className="scroll-mt-28">
+          <h2 className="font-display text-3xl">Venue rental inquiries</h2>
+          <p className="my-5 leading-relaxed text-text-secondary">Tell us about your gathering, preferred time and seating needs. Ask our team about space, availability and pricing for your date.</p>
+          <ButtonLink href="#inquire" arrow>Ask about the space</ButtonLink>
+        </section>
+      </Container>
 
-      <section id="inquire" className="scroll-mt-24 bg-surface py-20 md:py-32">
+      <section id="inquire" className="scroll-mt-24 bg-surface py-12 md:py-20">
         <Container className="mx-auto max-w-2xl">
           <h2 className="text-headline font-display text-text-primary">{t.inquireTitle}</h2>
           <p className="mt-4 text-base leading-relaxed text-text-secondary">
-            {t.inquireBody}{" "}
-            <a href={`mailto:${site.contact.privateDiningEmail}`} className="underline underline-offset-4 hover:text-accent">
-              {site.contact.privateDiningEmail}
-            </a>
-            .
+            {t.inquireBody}
           </p>
-          <div className="mt-10">
-            <PrivateDiningInquiryForm />
-          </div>
+          <ContactActions />
         </Container>
       </section>
     </>

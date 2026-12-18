@@ -6,9 +6,8 @@ import { AddressLink } from "@/components/shared/AddressLink";
 import { SocialLinks } from "@/components/shared/SocialLinks";
 import { OpenStatus } from "@/components/shared/OpenStatus";
 import { ButtonLink } from "@/components/ui/Button";
-import { ContactForm } from "@/components/forms/ContactForm";
+import { ContactActions } from "@/components/shared/ContactActions";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { Link } from "@/i18n/Link";
 import { pageMetadata } from "@/lib/metadata";
 import { breadcrumbJsonLd } from "@/lib/schema";
 import { weekHours } from "@/lib/hours";
@@ -75,14 +74,6 @@ export default async function LocationContactPage({ params }: { params: Promise<
                   </dd>
                 </div>
                 <div className="flex gap-4">
-                  <dt className="w-32 shrink-0 text-text-muted">{t.reservationsLabel}</dt>
-                  <dd className="min-w-0 break-words">
-                    <a href={`tel:${site.contact.reservationsPhoneHref}`} dir="ltr" className="hover:text-accent">
-                      {site.contact.reservationsPhoneDisplay}
-                    </a>
-                  </dd>
-                </div>
-                <div className="flex gap-4">
                   <dt className="w-32 shrink-0 text-text-muted">{t.email}</dt>
                   <dd className="min-w-0 break-words">
                     <a href={`mailto:${site.contact.email}`} className="hover:text-accent">
@@ -144,17 +135,20 @@ export default async function LocationContactPage({ params }: { params: Promise<
 
       <section className="border-t border-border bg-surface py-16 md:py-28">
         <Container className="mx-auto max-w-2xl">
-          <h2 className="text-headline font-display text-text-primary">{t.sendMessageTitle}</h2>
+          <h2 className="text-headline font-display text-text-primary">{t.getInTouch}</h2>
           <p className="mt-4 text-base leading-relaxed text-text-secondary">
-            {t.sendMessageBody}{" "}
-            <Link href="/reservations" className="underline underline-offset-4 hover:text-accent">
-              {t.sendMessageLink}
-            </Link>{" "}
-            {t.sendMessageSuffix}
+            {t.contactIntro}
           </p>
-          <div className="mt-10">
-            <ContactForm />
-          </div>
+          <p className="mt-4 text-base leading-relaxed text-text-secondary">
+            For table reservations, call us directly at{" "}
+            <a href={`tel:${site.contact.phoneHref}`} className="whitespace-nowrap text-primary underline underline-offset-4">
+              {site.contact.phoneDisplay}
+            </a>. For questions, comments, concerns or special events, call or email{" "}
+            <a href={`mailto:${site.contact.email}`} className="text-primary underline underline-offset-4">
+              {site.contact.email}
+            </a>.
+          </p>
+          <ContactActions />
         </Container>
       </section>
     </>

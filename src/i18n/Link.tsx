@@ -8,7 +8,7 @@ type Props = Omit<ComponentProps<typeof NextLink>, "href"> & { href: string };
 
 /**
  * The site's internal link. Public URLs carry no language prefix ("/menu",
- * "/reservations" — src/proxy.ts rewrites them to the internal `/en/…`
+ * "/reservations" — next.config.ts rewrites them to the internal `/en/…`
  * routes), so hrefs pass straight through to next/link. Kept as its own
  * component so every call site imports one Link and a future locale prefix
  * could be reintroduced in a single place.

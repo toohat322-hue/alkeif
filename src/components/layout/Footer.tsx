@@ -49,6 +49,7 @@ export function Footer() {
                 src="/brand/logo.png"
                 alt={site.name[locale]}
                 width={1055}
+                sizes="(max-width: 767px) 116px, 150px"
                 height={586}
                 className="h-16 w-auto brightness-0 invert md:h-20"
               />

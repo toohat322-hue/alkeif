@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { Container } from "@/components/ui/Container";
-import { Eyebrow } from "@/components/ui/Eyebrow";
+import { Email, LegalArticle, Phone } from "../LegalArticle";
 import { pageMetadata } from "@/lib/metadata";
 import { site } from "@/content/site";
 import { getDictionary } from "@/i18n/getDictionary";
@@ -22,32 +21,51 @@ export default async function PrivacyPolicyPage({ params }: { params: Promise<{ 
   const { locale: rawLocale } = await params;
   const locale: Locale = isLocale(rawLocale) ? rawLocale : "en";
   const dict = getDictionary(locale);
-  const legal = dict.pages.legal;
-  const t = legal.privacyPolicy;
-
   return (
-    <Container className="max-w-2xl py-16 md:py-24">
-      <Eyebrow>{legal.legal}</Eyebrow>
-      <h1 className="text-3xl md:text-4xl">{t.title}</h1>
-      <p className="mt-2 text-sm text-text-muted">
-        {legal.placeholderNotice}
+    <LegalArticle title={dict.meta.privacyPolicy.title}>
+      <p>
+        This policy explains what information {site.name[locale]} may receive when you visit our website
+        or use its links to contact our Las Vegas restaurant.
       </p>
-
-      <div className="mt-8 space-y-6 text-[15px] leading-relaxed text-text-secondary">
-        <p>{t.intro(site.legalName, site.name[locale])}</p>
-        <h2 className="text-xl text-text-primary">{t.usageTitle}</h2>
-        <p>{t.usageBody}</p>
-        <h2 className="text-xl text-text-primary">{t.retentionTitle}</h2>
-        <p>{t.retentionBody}</p>
-        <h2 className="text-xl text-text-primary">{t.contactTitle}</h2>
-        <p>
-          {t.contactBody}{" "}
-          <a href={`mailto:${site.contact.email}`} className="text-text-primary underline underline-offset-4 hover:text-accent">
-            {site.contact.email}
-          </a>
-          .
-        </p>
-      </div>
-    </Container>
+      <h2>When you contact us</h2>
+      <p>
+        We take table reservations by phone. The call, email and WhatsApp links open your device’s
+        calling or messaging service. Selecting a link alone does not send a message or book a table.
+      </p>
+      <p>
+        When you call or send a message, we may receive your name, phone number, email address or
+        messaging profile and the details you share, such as a date, party size or seating request.
+        We use these details to respond, arrange your visit or discuss an event. Please avoid sending
+        payment card details or sensitive documents by email or WhatsApp.
+      </p>
+      <h2>Website visits and embedded maps</h2>
+      <p>
+        Our hosting provider may process your IP address, browser information, the pages requested
+        and request times to deliver the site, troubleshoot errors and protect the service.
+      </p>
+      <p>
+        When an embedded Google Map loads, your browser connects directly to Google. Google may
+        receive your IP address, browser details and the referring site, and may use cookies even
+        if you do not interact with the map.
+      </p>
+      <h2>Optional analytics and your choices</h2>
+      <p>
+        If Google Analytics is enabled, the site loads it only after you opt in. It may use cookies
+        and device identifiers to measure page views and clicks on phone, directions and WhatsApp
+        links. These click events do not include the contents of your calls or messages.
+      </p>
+      <p>
+        You can block or clear cookies in your browser. This may affect embedded maps. Google’s{" "}
+        <a className="underline underline-offset-4" href="https://policies.google.com/privacy">Privacy Policy</a>{" "}
+        explains how Google handles data. Phone, email, WhatsApp and social media providers handle
+        information under their own privacy policies when you use their services.
+      </p>
+      <h2>Privacy questions and requests</h2>
+      <p>
+        To ask how information about you is used or retained, or to request access, correction or
+        deletion, email <Email /> or call <Phone />. Tell us how you contacted us and the approximate
+        date so we can identify the relevant conversation.
+      </p>
+    </LegalArticle>
   );
 }

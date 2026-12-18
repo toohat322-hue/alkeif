@@ -1,5 +1,5 @@
 import { site } from "@/content/site";
-import { isValidDateString } from "@/lib/reservations";
+import { isValidDateString, vegasTodayISO } from "@/lib/reservations";
 
 /**
  * Shared server-side validation for the three form API routes
@@ -31,7 +31,12 @@ export const LIMITS = {
  *  it only rejects absurd values; the team quotes real capacity by reply. */
 export const GUEST_COUNT_MAX = 1000;
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const EMAIL_RE = /^[^\s@,;:<>()[\]"\\]+@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i;
+
+function validPhone(value: string) {
+  return /^\+?[\d ().-]+$/.test(value) && /^\d{7,15}$/.test(value.replace(/\D/g, ""));
+}
+
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 export function isValidEmail(v: string): boolean {
@@ -49,20 +54,26 @@ type JsonObject = Record<string, unknown>;
  * Returns null for anything oversized, unparsable, or not a plain object.
  */
 export async function readJsonBody(request: Request): Promise<JsonObject | null> {
-  const declared = Number(request.headers.get("content-length"));
-  if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) return null;
+  if (request.headers.get("sec-fetch-site") === "cross-site") return null;
+  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") return null;
+  if (Number(request.headers.get("content-length")) > MAX_BODY_BYTES || !request.body) return null;
 
-  let text: string;
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let size = 0;
+  let text = "";
   try {
-    text = await request.text();
-  } catch {
-    return null;
-  }
-  // content-length can be absent or wrong (chunked uploads) — measure the
-  // real payload too.
-  if (new TextEncoder().encode(text).byteLength > MAX_BODY_BYTES) return null;
-
-  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > MAX_BODY_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    text += decoder.decode();
     const parsed: unknown = JSON.parse(text);
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
     return parsed as JsonObject;
@@ -160,7 +171,7 @@ export function validateReservation(body: JsonObject, t: FieldMessages): Validat
     if (!time) errors.time = t.timeRequired;
     if (rawParty === undefined || rawParty === null) errors.partySize = t.partySizeRequired;
     if (!name) errors.name = t.nameRequired;
-    if (!phone) errors.phone = t.phoneRequired;
+    if (!validPhone(phone)) errors.phone = t.phoneRequired;
     if (!isValidEmail(email)) errors.email = t.emailRequired;
     if (Object.keys(errors).length > 0) return { kind: "fields", errors };
 
@@ -192,7 +203,8 @@ export function validateContact(body: JsonObject, t: FieldMessages): ValidationR
     const errors: Record<string, string> = {};
     if (!name) errors.name = t.nameRequired;
     if (!isValidEmail(email)) errors.email = t.emailRequired;
-    if (!subject) errors.subject = t.subjectRequired;
+    if (phone && !validPhone(phone)) errors.phone = t.phoneRequired;
+    if (!["general", "feedback", "press", "other"].includes(subject.toLowerCase())) errors.subject = t.subjectRequired;
     if (!message) errors.message = t.messageRequired;
     if (Object.keys(errors).length > 0) return { kind: "fields", errors };
 
@@ -252,9 +264,11 @@ export function validatePrivateDining(body: JsonObject, t: FieldMessages): Valid
     const errors: Record<string, string> = {};
     if (!name) errors.name = t.fullNameRequired;
     if (!isValidEmail(email)) errors.email = t.emailRequired;
-    if (!phone) errors.phone = t.phoneRequired;
-    if (!eventType) errors.eventType = t.eventTypeRequired;
-    if (!preferredDate) errors.preferredDate = t.preferredDateRequired;
+    if (!validPhone(phone)) errors.phone = t.phoneRequired;
+    if (contactMethod && !["phone", "email"].includes(contactMethod.toLowerCase())) throw new BadRequest();
+    if (budget && !["under-2500", "2500-5000", "5000-10000", "10000-plus"].includes(budget)) throw new BadRequest();
+    if (!["corporate", "birthday", "wedding-adjacent", "holiday-party", "other"].includes(eventType.toLowerCase())) errors.eventType = t.eventTypeRequired;
+    if (!preferredDate || (preferredDate !== FLEXIBLE_DATE && preferredDate < vegasTodayISO())) errors.preferredDate = t.preferredDateRequired;
     if (Number.isNaN(guestCount)) errors.guestCount = t.guestCountRequired;
     if (Object.keys(errors).length > 0) return { kind: "fields", errors };
 

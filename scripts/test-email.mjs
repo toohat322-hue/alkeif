@@ -1,11 +1,4 @@
-// End-to-end test of the form → email path, with no real mail account.
-//
-//   npm run build && npm run test:email
-//
-// Starts a local SMTP catcher, runs the production server against it, posts
-// to each form API and checks what actually arrived. Then checks the two
-// failure modes: SMTP server down, and email env vars missing. Nothing is
-// sent over the internet.
+// Verify that former submission URLs cannot send mail, even with SMTP configured.
 import { spawn } from "node:child_process";
 import { createRequire } from "node:module";
 import { SMTPServer } from "smtp-server";
@@ -52,7 +45,7 @@ function startNext(port, env) {
   // Run Next's CLI with this same node binary — no npx/shell wrapper, so
   // killing `child` really stops the server (on Windows, killing an npx
   // wrapper leaves the server running and holding the port).
-  const child = spawn(process.execPath, [NEXT_BIN, "start", "-p", String(port)], {
+  const child = spawn(process.execPath, [NEXT_BIN, "start", "-H", "127.0.0.1", "-p", String(port)], {
     env: { ...process.env, ...env },
   });
   child.on("exit", (code) => {
@@ -96,6 +89,7 @@ const contact = { name: "Lina", email: GUEST, phone: "", subject: "General", mes
 const privateDining = { name: "Omar", company: "Acme", email: GUEST, phone: "7025550101", eventType: "Birthday", preferredDate: "Flexible", guestCount: "20", budget: "", details: XSS, contactMethod: "Email", locale: "en" };
 
 const smtpEnv = {
+  TRUSTED_IP_HEADER: "x-real-ip",
   SMTP_HOST: "127.0.0.1",
   SMTP_PORT: String(SMTP_PORT),
   SMTP_SECURE: "false",
@@ -105,65 +99,24 @@ const smtpEnv = {
   NOTIFY_EMAIL: NOTIFY,
 };
 
-// ── 1. Happy path against the local SMTP catcher ───────────────────────────
 const smtp = await startSmtp();
-const A = "http://localhost:3101";
-const serverA = startNext(3101, smtpEnv);
+const origin = "http://127.0.0.1:3101";
+const server = startNext(3101, smtpEnv);
 try {
-  await waitFor(`${A}/en`);
-  console.log("\n— Sending through local SMTP —");
-
-  for (const [label, path, body] of [
-    ["reservation", "/api/reservations", reservation],
-    ["contact", "/api/contact", contact],
-    ["private-dining", "/api/private-dining", privateDining],
+  await waitFor(origin);
+  for (const [path, body] of [
+    ["/api/reservations", reservation],
+    ["/api/contact", contact],
+    ["/api/private-dining", privateDining],
   ]) {
-    const before = received.length;
-    const r = await post(A, path, body);
-    check(r.status === 200, `${label}: API answered 200 (got ${r.status} ${JSON.stringify(r.json)})`);
-    await sleep(300);
-    const mail = received[before];
-    check(received.length === before + 1, `${label}: exactly one email arrived`);
-    if (!mail) continue;
-    check(mail.to?.text === NOTIFY, `${label}: sent to NOTIFY_EMAIL`);
-    check(mail.replyTo?.value?.[0]?.address === GUEST, `${label}: Reply-To is the guest`);
-    check(mail.from?.text?.includes("site@alkeif.test"), `${label}: From is EMAIL_FROM`);
-    check(!mail.html.includes("<script>") && !/<img[^>]*onerror/i.test(mail.html), `${label}: HTML contains no raw guest markup`);
-    check(mail.html.includes("&lt;script&gt;"), `${label}: guest markup is escaped in HTML`);
-    check(!/[\r\n]/.test(mail.subject), `${label}: subject is a single line`);
-    console.log(`    subject: ${mail.subject}`);
+    const response = await post(origin, path, body);
+    check(response.status === 403, path + " refuses submissions");
   }
-
-  console.log("\n— Honeypot —");
-  const before = received.length;
-  const hp = await post(A, "/api/contact", { ...contact, website: "http://spam.example" });
   await sleep(300);
-  check(hp.status === 200 && received.length === before, "filled honeypot: fake 200 and no email sent");
-
-  console.log("\n— SMTP server down —");
-  await new Promise((r) => smtp.close(r));
-  const down = await post(A, "/api/contact", contact);
-  check(down.status === 500, `contact with SMTP down → 500 (got ${down.status})`);
-  check((down.json?.error ?? "").includes("(702) 640-9999"), "error message gives the guest the phone number to call");
-  await sleep(300);
-  check(/\[email\] contact: NOT SENT — SMTP error/.test(serverA.getLog()), "server log records the SMTP failure");
+  check(received.length === 0, "No messages sent");
 } finally {
-  stopNext(serverA.child);
-}
-
-// ── 2. Missing configuration ────────────────────────────────────────────────
-const B = "http://localhost:3102";
-const blankEnv = Object.fromEntries(Object.keys(smtpEnv).map((k) => [k, ""]));
-const serverB = startNext(3102, blankEnv);
-try {
-  await waitFor(`${B}/en`);
-  console.log("\n— Email env vars missing —");
-  const r = await post(B, "/api/reservations", reservation);
-  check(r.status === 500, `reservation with no SMTP config → 500, never a fake success (got ${r.status})`);
-  await sleep(300);
-  check(/\[email\] reservation: NOT SENT — Email is not configured: missing environment variable\(s\) SMTP_HOST/.test(serverB.getLog()), "server log names the missing variables");
-} finally {
-  stopNext(serverB.child);
+  stopNext(server.child);
+  await new Promise(resolve => smtp.close(resolve));
 }
 
 console.log(failures === 0 ? "\nAll email checks passed." : `\n${failures} check(s) FAILED.`);

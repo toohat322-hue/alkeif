@@ -1,3 +1,4 @@
+import { ContactActions } from "@/components/shared/ContactActions";
 import type { Metadata } from "next";
 import { Container } from "@/components/ui/Container";
 import { Media } from "@/components/ui/Media";
@@ -52,7 +53,8 @@ export default async function EventsPage({ params }: { params: Promise<{ locale:
             <div className="lg:col-span-6">
               <h2 className="text-headline font-display text-text-primary">{t.emptyTitle}</h2>
               <p className="mt-6 max-w-md text-base leading-[1.8] text-text-secondary md:text-lg">{t.emptyDescription}</p>
-              <ButtonLink href="/private-dining" variant="secondary" arrow className="mt-9">
+              <ContactActions />
+              <ButtonLink href="/private-dining" variant="tertiary" arrow className="mt-4 block w-fit">
                 {t.cta}
               </ButtonLink>
             </div>
@@ -61,7 +63,7 @@ export default async function EventsPage({ params }: { params: Promise<{ locale:
                 fill
                 src={interior.diningRoom2.src}
                 objectPosition={interior.diningRoom2.position}
-                alt=""
+                alt="A screen above the illuminated Al Keif sign and dining tables"
                 sizes="(min-width: 1024px) 40vw, 100vw"
               />
             </Reveal>
@@ -79,6 +81,7 @@ export default async function EventsPage({ params }: { params: Promise<{ locale:
             ))}
           </ul>
         )}
+        {events.length > 0 && <ContactActions />}
       </Container>
     </>
   );

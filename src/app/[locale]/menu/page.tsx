@@ -5,9 +5,9 @@ import { ButtonLink } from "@/components/ui/Button";
 import { PageHero } from "@/components/ui/PageHero";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { MenuNav } from "@/components/shared/MenuNav";
-import { menuCategories } from "@/content/menu";
+import { happyHour, menuCategories } from "@/content/menu";
 import { pageMetadata } from "@/lib/metadata";
-import { formatPrice } from "@/lib/price";
+import { PricePair } from "@/components/shared/MenuPrices";
 import { menuJsonLd, breadcrumbJsonLd } from "@/lib/schema";
 import { getDictionary } from "@/i18n/getDictionary";
 import { isLocale, type Locale } from "@/i18n/config";
@@ -76,7 +76,7 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
                   const strike = "text-text-muted line-through decoration-1";
                   return (
                     <li key={item.slug} className="py-4 first:pt-0 last:pb-0 md:py-5">
-                      <div className="flex items-baseline justify-between gap-5">
+                      <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-5">
                         <h3
                           className={`min-w-0 font-display text-xl leading-snug md:text-2xl ${
                             unavailable ? strike : "text-text-primary"
@@ -84,15 +84,17 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
                         >
                           {item.name[locale]}
                         </h3>
-                        {/* dir="ltr" keeps "$11.95" intact (symbol first) inside
-                            the Arabic, right-to-left layout too. */}
-                        <span
-                          dir="ltr"
-                          className={`shrink-0 text-base font-medium tabular-nums ${unavailable ? strike : "text-detail"}`}
-                        >
-                          {formatPrice(item.price)}
+                        <span className={unavailable ? strike : "text-detail"}>
+                          {item === happyHour.item && <span className="block text-sm">Regular price</span>}
+                          <PricePair prices={item.prices} />
                         </span>
                       </div>
+                      {item === happyHour.item && (
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-md bg-[#172e68] px-4 py-3 text-white">
+                          <strong className="text-[#ffe1ad]">Happy Hour · {happyHour.schedule} · {item.name[locale]} only</strong>
+                          <PricePair prices={happyHour.prices} />
+                        </div>
+                      )}
                       {item.description && (
                         <p className="mt-1.5 max-w-xl text-[15px] leading-relaxed text-text-secondary">
                           {item.description[locale]}
@@ -128,8 +130,8 @@ export default async function MenuPage({ params }: { params: Promise<{ locale: s
 
           <div className="py-14 text-center md:py-20">
             <p className="mx-auto max-w-sm text-sm leading-relaxed text-text-muted">{t.allergyNote}</p>
-            <ButtonLink href="/reservations" arrow ariaLabel={dict.common.reserveATableAria} className="mt-8 px-9 py-4">
-              {dict.common.reserveATable}
+            <ButtonLink href="/location-contact" arrow className="mt-8 px-9 py-4">
+              {dict.common.contactUs}
             </ButtonLink>
           </div>
         </div>

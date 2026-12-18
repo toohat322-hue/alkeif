@@ -40,7 +40,7 @@ export function useReveal<T extends HTMLElement>(options?: { delay?: number; roo
           setInView(true);
         }
       },
-      { threshold: 0.15, rootMargin: options?.rootMargin ?? "0px 0px -10% 0px" }
+      { threshold: 0.05, rootMargin: options?.rootMargin ?? "0px 0px 4% 0px" }
     );
 
     observer.observe(node);

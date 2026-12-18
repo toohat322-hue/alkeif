@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { Link } from "@/i18n/Link";
 import { useLocalizedPathname } from "@/i18n/useLocalizedPathname";
 import { useDictionary, useLocale } from "@/i18n/DictionaryProvider";
-import { ButtonLink } from "@/components/ui/Button";
 import { site } from "@/content/site";
 import { navLinks } from "./nav-links";
 import { MobileNav } from "./MobileNav";
@@ -89,8 +88,9 @@ export function Header() {
               src="/brand/logo.png"
               alt={site.name[locale]}
               width={1055}
+              sizes="(max-width: 767px) 116px, 150px"
               height={586}
-              priority
+              preload
               // `brightness-0 invert` turns every opaque pixel pure white
               // (alpha/shape untouched) without a separate white asset —
               // active while the header sits over the Hero footage (or the
@@ -135,11 +135,6 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-4 xl:gap-6">
-            <div className="hidden md:block" inert={mobileOpen}>
-              <ButtonLink href="/reservations" className="px-6 py-2.5">
-                {dict.nav.reserve}
-              </ButtonLink>
-            </div>
             <button
               type="button"
               aria-label={mobileOpen ? dict.nav.closeMenu : dict.nav.openMenu}

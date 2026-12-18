@@ -8,8 +8,6 @@ import { site } from "@/content/site";
 import { navLinks } from "./nav-links";
 import { useFocusTrap } from "@/lib/useFocusTrap";
 
-const items = [...navLinks, { href: "/reservations", key: "reserve" }] as const;
-
 /**
  * Full-screen night-navy menu. A circular curtain opens from the header's
  * toggle button (the end edge — right in LTR, left in RTL; see .mobile-nav in
@@ -64,14 +62,12 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
 
         <nav aria-label={dict.nav.primaryLabel} className="flex-1">
           <ul>
-            {items.map((link, i) => (
+            {navLinks.map((link, i) => (
               <li key={link.href} className="mn-item border-b border-white/10" style={{ "--i": i } as CSSProperties}>
                 <Link
                   href={link.href}
                   onClick={onClose}
-                  className={`group flex items-baseline gap-5 py-[0.7rem] font-display text-[clamp(1.9rem,1.2rem+3.4vw,3.4rem)] leading-tight transition-colors hover:text-accent ${
-                    link.key === "reserve" ? "text-accent" : "text-text-primary"
-                  }`}
+                  className="group flex items-baseline gap-5 py-[0.7rem] font-display text-[clamp(1.9rem,1.2rem+3.4vw,3.4rem)] leading-tight transition-colors hover:text-accent text-text-primary"
                 >
                   <span aria-hidden="true" className="w-6 shrink-0 font-sans text-xs tabular-nums tracking-widest text-text-muted">
                     {String(i + 1).padStart(2, "0")}
@@ -85,7 +81,7 @@ export function MobileNav({ open, onClose }: { open: boolean; onClose: () => voi
           </ul>
         </nav>
 
-        <div className="mn-item mt-10 space-y-5" style={{ "--i": items.length + 1 } as CSSProperties}>
+        <div className="mn-item mt-10 space-y-5" style={{ "--i": navLinks.length + 1 } as CSSProperties}>
           <div className="space-y-1 text-sm text-text-secondary">
             <p>
               <a href={`tel:${site.contact.phoneHref}`} dir="ltr" className="hover:text-accent">

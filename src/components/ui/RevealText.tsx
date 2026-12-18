@@ -32,12 +32,12 @@ export function RevealText({
   className?: string;
   id?: string;
 }) {
-  const { ref, inView } = useReveal<HTMLElement>({ rootMargin: "0px 0px -8% 0px" });
+  const { ref, inView } = useReveal<HTMLElement>({ rootMargin: "0px 0px 4% 0px" });
   const lines = text.split("\n");
   const totalWords = text.split(WORD_GAP).filter(Boolean).length;
   // Per-word stagger shrinks for long text so a whole paragraph still
-  // resolves in roughly 1.4s instead of dragging on word by word.
-  const step = Math.max(14, Math.min(65, Math.floor(1400 / Math.max(totalWords, 1))));
+  // resolves in roughly 0.7s instead of dragging on word by word.
+  const step = Math.max(14, Math.min(38, Math.floor(700 / Math.max(totalWords, 1))));
   let wordIndex = 0;
 
   return (

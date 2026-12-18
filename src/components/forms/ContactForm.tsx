@@ -1,5 +1,7 @@
 "use client";
 
+import { recordLead } from "@/lib/conversions";
+
 import { Honeypot } from "@/components/forms/Honeypot";
 import { HONEYPOT_FIELD } from "@/lib/antiSpam";
 import { LIMITS } from "@/lib/validation";
@@ -16,12 +18,15 @@ export function ContactForm() {
   const locale = useLocale();
   const t = dict.forms.contact;
   const formId = useId();
+  const [limited, setLimited] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const errorRef = useRef<HTMLDivElement>(null);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (status === "submitting") return;
+    setLimited(false);
     setStatus("submitting");
     setFieldErrors({});
     const fd = new FormData(e.currentTarget);
@@ -49,9 +54,11 @@ export function ContactForm() {
         return;
       }
       if (!res.ok) {
+        setLimited(res.status === 429);
         setStatus("error");
         return;
       }
+      recordLead("contact_request");
       setStatus("success");
     } catch {
       setStatus("error");
@@ -60,7 +67,7 @@ export function ContactForm() {
 
   if (status === "success") {
     return (
-      <div role="status" className="rounded-lg border border-accent bg-surface p-8 text-center">
+      <div tabIndex={-1} ref={(node) => { node?.focus(); }} role="status" className="rounded-lg border border-accent bg-surface p-8 text-center">
         <p className="text-xs font-medium uppercase tracking-[0.2em] text-accent">{t.successTitle}</p>
         <h2 className="mt-3 text-2xl">{t.successHeading}</h2>
         <p className="mt-3 text-sm text-text-secondary">{t.successBody}</p>
@@ -72,8 +79,8 @@ export function ContactForm() {
     <form noValidate onSubmit={onSubmit} className="space-y-5">
       <Honeypot />
       {status === "error" && (
-        <div role="alert" className="rounded-md border border-error bg-error/10 p-4 text-sm text-text-primary">
-          {t.genericError(site.contact.phoneDisplay, site.contact.email)}
+        <div tabIndex={-1} ref={(node) => { node?.focus(); }} role="alert" className="rounded-md border border-error bg-error/10 p-4 text-sm text-text-primary">
+          {limited ? "Too many attempts. Please wait a minute before trying again." : t.genericError(site.contact.phoneDisplay, site.contact.email)}
         </div>
       )}
       {Object.keys(fieldErrors).length > 0 && (
@@ -96,7 +103,7 @@ export function ContactForm() {
           <input id={`${formId}-email`} name="email" maxLength={LIMITS.email} type="email" inputMode="email" dir="ltr" required aria-invalid={!!fieldErrors.email} className={inputClass(!!fieldErrors.email)} />
         </Field>
         <Field id={`${formId}-phone`} label={t.phone} optional optionalLabel={dict.common.optional}>
-          <input id={`${formId}-phone`} name="phone" maxLength={LIMITS.phone} type="tel" inputMode="tel" dir="ltr" className={inputClass(false)} />
+          <input id={`${formId}-phone`} name="phone" maxLength={LIMITS.phone} type="tel" inputMode="tel" dir="ltr" aria-invalid={!!fieldErrors.phone} className={inputClass(!!fieldErrors.phone)} />
         </Field>
         <Field id={`${formId}-subject`} label={t.subject} error={fieldErrors.subject}>
           <select id={`${formId}-subject`} name="subject" required defaultValue="" aria-invalid={!!fieldErrors.subject} className={inputClass(!!fieldErrors.subject)}>
